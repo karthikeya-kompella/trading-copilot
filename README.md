@@ -1,19 +1,24 @@
-Trading Copilot 📈
+# Trading Copilot 📈
 
-An AI-powered decision-support system for stock trading that goes beyond simple price prediction — it detects market regimes, flags anomalies, mines hidden behavioral patterns, and generates human-readable trading advice.
+An AI decision-support system for stock trading that goes beyond price
+prediction: it detects **market regimes**, flags **anomalies**, mines hidden
+**indicator patterns** and writes a plain-English trading report.
 
+Built and validated on US equities (AAPL, TSLA, MSFT, GOOGL). Indian market
+(NSE) support is the next milestone — see [Roadmap](#roadmap).
 
-Currently built and validated on US equities (AAPL, TSLA, MSFT, GOOGL). Indian stock market (NSE) support is planned as the next milestone — see Roadmap.
+---
 
+## What It Does
 
+Most trading-signal projects stop at "train a model, print BUY/SELL". Trading
+Copilot combines supervised learning, unsupervised pattern discovery and
+anomaly detection into one pipeline whose output reads like a morning note
+from a research analyst.
 
+### Example output
 
-What it does
-
-Most trading signal projects stop at "train a model, print BUY/SELL." Trading Copilot goes further — it combines supervised learning, unsupervised pattern discovery, and anomaly detection into a single pipeline that outputs a plain-English market report, similar to what a research analyst might hand you each morning.
-
-Example output:
-
+```
 ═══════════════════════════════════════════════════════
    MARKET ANALYSIS REPORT — AAPL
    Date  : 2026-05-15
@@ -37,48 +42,68 @@ Example output:
   ✓ Today is a NORMAL day — no anomaly detected.
 
 ✓ Both models AGREE — strong signal: SELL ✗
+```
 
+## Pipeline
 
-Pipeline
+| Step | What happens |
+|---|---|
+| 1. Data collection | Daily OHLCV prices for several tickers via `yfinance`, stored in SQLite |
+| 2. EDA | Return distributions, volatility trends, correlation heatmaps, candlestick charts |
+| 3. Feature engineering | RSI, MACD, Bollinger Bands, 7/21/50-day moving averages, momentum, lag features, volume ratios (23 features) |
+| 4. Classification | Random Forest + XGBoost predicting BUY / HOLD / SELL, with SMOTE for class imbalance |
+| 5. Market intelligence | KMeans regimes (Bull Momentum, Bear Pressure, Sideways Calm, Volatile Confusion); Isolation Forest + DBSCAN anomalies; Apriori rules for indicator combinations that precede BUY/SELL |
+| 6. Reporting | One human-readable report combining every signal |
+| 7. Dashboard | Power BI layer (in progress) |
 
-1. Data Collection    → Stock price API (OHLCV data, multi-ticker)
-2. EDA                → Return distributions, volatility trends, 
-                         correlation heatmaps, candlestick visualization
-3. Feature Engineering→ RSI, MACD, Bollinger Bands, moving averages 
-                         (7/21/50-day), momentum, lag features, volume ratios
-4. Classification     → Random Forest + XGBoost predicting BUY / HOLD / SELL
-5. Market Intelligence→ KMeans regime detection (Bull Momentum, Bear Pressure, 
-                         Sideways Calm, Volatile Confusion)
-                       → Isolation Forest + DBSCAN anomaly detection
-                       → Apriori association rule mining (hidden indicator 
-                         combinations that precede BUY/SELL signals)
-6. Reporting          → Human-readable console report combining all signals
-7. Dashboard          → Power BI visualization layer (in progress)
+## Tech Stack
 
+| Category | Tools |
+|---|---|
+| Data & storage | Python, Pandas, NumPy, yfinance, SQLAlchemy, SQLite |
+| Visualisation | Matplotlib, Seaborn, mplfinance |
+| Machine learning | scikit-learn (Random Forest, KMeans, Isolation Forest, DBSCAN, PCA), XGBoost |
+| Class imbalance | SMOTE (imbalanced-learn) |
+| Pattern mining | mlxtend (Apriori, association rules) |
+| Dashboard (in progress) | Power BI |
 
-Tech Stack
+## Results
 
-CategoryToolsData & StoragePython, Pandas, NumPy, SQLAlchemy, SQLiteVisualizationMatplotlib, Seaborn, mplfinanceMachine LearningScikit-learn (Random Forest, KMeans, Isolation Forest, DBSCAN, PCA), XGBoostClass ImbalanceSMOTE (imbalanced-learn)Pattern Miningmlxtend (Apriori, Association Rules)Dashboard (in progress)Power BI
+- 2,700+ trading days across 4 tickers (2020–2026)
+- 23 technical-indicator features per prediction
+- 3-class BUY / HOLD / SELL accuracy: **Random Forest ~43%**, **XGBoost ~49%**
 
+> **Honest note:** HOLD dominates the labels (~74% of days), so raw accuracy
+> isn't the most meaningful metric. The models are currently better at giving
+> risk context (regime + anomalies) than at precise directional calls.
+> Improving BUY/SELL precision through better labelling thresholds and more
+> features is ongoing work.
 
-Sample Results
+## Getting Started
 
+```bash
+git clone https://github.com/karthikeya-kompella/trading-copilot.git
+cd trading-copilot
+pip install pandas numpy yfinance sqlalchemy matplotlib seaborn mplfinance \
+            scikit-learn xgboost imbalanced-learn mlxtend jupyter
+jupyter notebook stocks.ipynb
+```
 
-Trained on 2,700+ trading days across 4 tickers (2020–2026)
-Feature set of 23 technical indicators per prediction
-Random Forest: ~43% accuracy | XGBoost: ~49% accuracy on 3-class BUY/HOLD/SELL classification
+Run the cells top to bottom; the data is downloaded on the first run.
 
+## Roadmap
 
-Honest note on model performance: because HOLD dominates the signal distribution (~74% of days), raw accuracy isn't the most meaningful metric here — the models are currently better at flagging risk context (regime + anomalies) than nailing precise directional calls. Improving BUY/SELL precision via better labeling thresholds and additional features is an active area of iteration.
+- [ ] Power BI dashboard for interactive signal exploration
+- [ ] Indian equities (NSE/BSE) via yfinance `.NS` tickers
+- [ ] Better BUY/SELL precision (less HOLD bias)
+- [ ] Backtesting module to simulate strategy P&L
+- [ ] Live data refresh instead of a static historical pull
 
+## Disclaimer
 
-Roadmap
+For learning and research only — not financial advice.
 
+## Author
 
- Power BI dashboard for interactive signal visualization
- Extend to Indian equities (NSE/BSE) via yfinance .NS tickers
- Improve BUY/SELL precision (currently HOLD-biased due to class imbalance)
- Backtesting module to simulate strategy P&L over time
- Live data refresh instead of static historical pull
-
-
+**Karthikeya Kompella** — [GitHub](https://github.com/karthikeya-kompella) ·
+[LinkedIn](https://www.linkedin.com/in/karthikeyakompella/)
